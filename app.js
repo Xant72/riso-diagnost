@@ -120,7 +120,7 @@ function showCard(item) {
     cardArea.appendChild(link);
     cardArea.appendChild(el('div', 'ru-box', 'Перевод названия: ' + quickTranslate(item.title)));
     cardArea.appendChild(el('div', 'section-h', 'Как запустить на аппарате'));
-    cardArea.appendChild(el('div', 'section-body', '1. Удерживайте [*] + [8] + [#] не менее 1 секунды.\n2. Введите сервисный пароль: 3214.\n3. Введите номер ' + item.short + ' и нажмите [Пуск].'));
+    cardArea.appendChild(el('div', 'section-body', '1. Удерживайте [*] + [8] + [#] не менее 1 секунды.  2. Введите сервисный пароль: 3214.  3. Введите номер ' + item.short + ' и нажмите [Пуск].'));
   } else {
     cardArea.appendChild(el('div', 'card-title', item.title));
     cardArea.appendChild(link);
