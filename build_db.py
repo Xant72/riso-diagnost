@@ -88,7 +88,11 @@ db = {
     "errors": errors,
     "tests": tests
 }
-html_code = """<!DOCTYPE html>
+s_open = "<" + "script"
+s_close = "</" + "script>"
+
+html_parts = [
+"""<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -155,8 +159,10 @@ html_code = """<!DOCTYPE html>
   </div>
   <div class="content" id="cardArea"></div>
 </div>
-<script src="data/db.js"></script>
-<script>
+""",
+f'{s_open} src="data/db.js">{s_close}\n',
+f'{s_open}>\n',
+"""
 const HOMOGLYPHS = {'А':'A','В':'W','Е':'E','Ё':'E','З':'Z','И':'I','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'S','Т':'T','У':'U','Х':'X','Э':'E'};
 const LAYOUT = {'Й':'Q','Ц':'W','У':'E','К':'R','Е':'T','Н':'Y','Г':'U','Ш':'I','Щ':'O','З':'P','Ф':'A','Ы':'S','В':'D','А':'F','П':'G','Р':'H','О':'J','Л':'K','Д':'L','Я':'Z','Ч':'X','С':'C','М':'V','И':'B','Т':'N','Ь':'M'};
 const DICT = [
@@ -229,9 +235,3 @@ function showCard(item) {
     cardArea.appendChild(el('div', 'card-title', item.code + ' — ' + item.title));
     cardArea.appendChild(el('div', 'meta', 'Код на панели: ' + item.short + '  |  Страница в PDF: ' + item.page));
     cardArea.appendChild(link);
-    cardArea.appendChild(el('div', 'ru-box', 'Перевод названия: ' + quickTranslate(item.title)));
-
-with open("data/db.js", "w", encoding="utf-8") as f:
-    f.write("window.RISO_DB = " + json.dumps(db, ensure_ascii=False) + ";\n")
-
-print(f"Extracted {len(errors)} errors and {len(tests)} test modes.")
