@@ -83,7 +83,7 @@
 const HOMOGLYPHS = {'А':'A','В':'W','Е':'E','Ё':'E','З':'Z','И':'I','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'S','Т':'T','У':'U','Х':'X','Э':'E'};
 const LAYOUT = {'Й':'Q','Ц':'W','У':'E','К':'R','Е':'T','Н':'Y','Г':'U','Ш':'I','Щ':'O','З':'P','Ф':'A','Ы':'S','В':'D','А':'F','П':'G','Р':'H','О':'J','Л':'K','Д':'L','Я':'Z','Ч':'X','С':'C','М':'V','И':'B','Т':'N','Ь':'M'};
 
-const DICT = [
+const DICT = new Array(
   [/transfer belt/gi, 'лента переноса'], [/paper feed/gi, 'подача бумаги'], [/registration/gi, 'регистрация'],
   [/ejection/gi, 'выброс бумаги'], [/switchback/gi, 'реверс (дуплекс)'], [/print head/gi, 'печатающая головка'],
   [/negative pressure/gi, 'отрицательное давление'], [/ink tank/gi, 'чернильный танк'], [/ink flow/gi, 'подача чернил'],
@@ -92,11 +92,11 @@ const DICT = [
   [/jam/gi, 'замятие'], [/cover open/gi, 'открыта крышка'], [/communication error/gi, 'ошибка связи'],
   [/temperature/gi, 'температура'], [/abnormal/gi, 'отклонение / сбой'], [/failure/gi, 'неисправность'],
   [/finisher/gi, 'финишер'], [/scanner/gi, 'сканер'], [/tray/gi, 'лоток'], [/roller/gi, 'ролик']
-];
+);
 
 function quickTranslate(enText) {
   let res = enText || '';
-  DICT.forEach(([re, ru]) => { res = res.replace(re, m => `${m} [${ru}]`); });
+  DICT.forEach(pair => { res = res.replace(pair.at(0), m => m + ' [' + pair.at(1) + ']'); });
   return res;
 }
 
@@ -108,7 +108,7 @@ function esc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-const DB = window.RISO_DB || { errors: [], tests: [], ch16_pdf: '', ch17_pdf: '' };
+const DB = window.RISO_DB || { errors: new Array(), tests: new Array(), ch16_pdf: '', ch17_pdf: '' };
 let activeTab = 'errors';
 
 const searchInput = document.getElementById('searchInput');
@@ -136,13 +136,13 @@ function render() {
   const lowQ = rawQ.toLowerCase();
   resultList.innerHTML = '';
 
-  if (!DB.errors.length && !DB.tests.length) {
-    countLabel.textContent = 'База ещё не собрана';
-    cardArea.innerHTML = '<p>Перейдите во вкладку <b>Actions</b> в репозитории GitHub и дождитесь завершения задачи <b>Build RISO Database</b>, затем обновите страницу.</p>';
+  if ((!DB.errors || !DB.errors.length) && (!DB.tests || !DB.tests.length)) {
+    countLabel.textContent = 'База пуста (0 записей)';
+    cardArea.innerHTML = '<p>Файл <b>data/db.js</b> загружен, но записей в нём нет. Потребуется настроить парсер PDF.</p>';
     return;
   }
 
-  let items = [];
+  let items = new Array();
   if (activeTab === 'errors') {
     const tf = typeFilter.value;
     items = DB.errors.filter(e => {
@@ -150,26 +150,26 @@ function render() {
       if (!rawQ) return true;
       return e.code.includes(fixedQ) || e.title.toLowerCase().includes(lowQ) || e.text.toLowerCase().includes(lowQ);
     });
-    countLabel.textContent = `Ошибок найдено: ${items.length}`;
+    countLabel.textContent = 'Ошибок найдено: ' + items.length;
   } else if (activeTab === 'tests') {
     items = DB.tests.filter(t => {
       if (!rawQ) return true;
       return t.code.includes(fixedQ) || t.short.includes(fixedQ) || t.title.toLowerCase().includes(lowQ);
     });
-    countLabel.textContent = `Тест-режимов найдено: ${items.length}`;
+    countLabel.textContent = 'Тест-режимов найдено: ' + items.length;
   } else {
-    items = [
+    items = new Array(
       { code: 'Гл. 16', title: DB.ch16_pdf, pdf: DB.ch16_pdf, page: 1 },
       { code: 'Гл. 17', title: DB.ch17_pdf, pdf: DB.ch17_pdf, page: 1 }
-    ].filter(x => x.pdf);
-    countLabel.textContent = `Документов: ${items.length}`;
+    ).filter(x => x.pdf);
+    countLabel.textContent = 'Документов: ' + items.length;
   }
 
   const shown = items.slice(0, 300);
   shown.forEach((item, idx) => {
     const li = document.createElement('li');
     li.className = 'list-item' + (idx === 0 ? ' active' : '');
-    li.innerHTML = `<span class="item-code">${esc(item.code)}</span><span>${esc(item.title)}</span>`;
+    li.innerHTML = '<span class="item-code">' + esc(item.code) + '</span><span>' + esc(item.title) + '</span>';
     li.onclick = () => {
       document.querySelectorAll('.list-item').forEach(el => el.classList.remove('active'));
       li.classList.add('active');
@@ -178,16 +178,15 @@ function render() {
     resultList.appendChild(li);
   });
 
-  if (shown.length) showCard(shown[0]);
+  if (shown.length) showCard(shown.at(0));
   else cardArea.innerHTML = '<p style="color:var(--muted)">Ничего не найдено.</p>';
 }
 
 function showCard(item) {
-  const pdfUrl = `${encodeURIComponent(item.pdf)}#page=${item.page}`;
+  const pdfUrl = encodeURIComponent(item.pdf) + '#page=' + item.page;
   if (activeTab === 'errors') {
-    cardArea.innerHTML = `
-      <div class="card-title">${esc(item.code)} — ${esc(item.title)}</div>
-      <div class="meta">Тип: <b>${esc(item.type_name)}</b> &nbsp;|&nbsp; Страница в PDF: <b>${item.page}</b></div>
-      <a class="pdf-btn" href="${pdfUrl}" target="_blank">📄 Открыть в PDF (стр. ${item.page})</a>
-      <div class="ru-box"><b>Подсказка перевода:</b> ${esc(quickTranslate(item.title))}</div>
-      <div class="section-h">Описание и действия из мануала</div>
+    cardArea.innerHTML =
+      '<div class="card-title">' + esc(item.code) + ' — ' + esc(item.title) + '</div>' +
+      '<div class="meta">Тип: <b>' + esc(item.type_name) + '</b> &nbsp;|&nbsp; Страница в PDF: <b>' + item.page + '</b></div>' +
+      '<a class="pdf-btn" href="' + pdfUrl + '" target="_blank">📄 Открыть в PDF (стр. ' + item.page + ')</a>' +
+      '<div class="ru-box"><b>Подсказка перевода:</b> ' + esc(quickTranslate(item.title)) + '</div>' +
