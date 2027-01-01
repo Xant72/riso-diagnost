@@ -34,7 +34,7 @@
   .ru-box { background: #f0f7ff; border-left: 3px solid var(--primary); padding: 10px 14px; border-radius: 4px; margin-bottom: 14px; font-size: 14px; }
 </style>
 </head>
-<body>
+<body onload="var s1=document.createElement('script');s1.src='data/db.js';s1.onload=function(){var s2=document.createElement('script');s2.src='app.js';document.body.appendChild(s2);};document.body.appendChild(s1);">
 <header>
   <div class="top-bar">
     <div class="brand">RISO ComColor GD — Справочник диагностики</div>
@@ -65,7 +65,5 @@
   </div>
   <div class="content" id="cardArea"></div>
 </div>
-<script src="data/db.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
